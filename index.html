@@ -1,0 +1,403 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Holiday parabola review</title>
+<meta name="claude:search" content="An interactive holiday-themed review game where students graph nine parabolas given in vertex form, standard form and intercept form. Students find a, the direction, the vertex or x- and y-coordinates, multiply out intercept form, then tap a coordinate grid to plot the vertex and points, lighting a string of holiday bulbs as they go. It ends with a screenshot-ready report card of skills for the teacher, like a quadratic graphing worksheet turned into a game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, festive but focused
+   IDEA a string of holiday lights: each solved parabola lights a bulb; plotted points are ornaments
+   PICTURE the live coordinate grid where students tap to place ornaments and the parabola is drawn
+   COLOUR snow white ground, pine green band, cranberry accent, gold for success
+   TYPE Lilita One display + Atkinson Hyperlegible text
+   LAYOUT laptop: pine header with garland, then steps left and square graph right; phone: steps then graph */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1f17);--ink:light-dark(#12261c,#eef5ef);--muted:light-dark(#4f6359,#a9bdb1);--pine:light-dark(#0f5a3a,#0a3d28);--berry:light-dark(#c41e3a,#ff6378);--gold:#f0b92a;--ok:light-dark(#17804a,#52d48d);--line:light-dark(#dbe5de,#24402f);--panel:light-dark(#f3f8f4,#112a1f);--grid:light-dark(#e3ebe5,#1b3628);--field:light-dark(#ffffff,#0b1f17)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--pine);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:18px}
+.top{display:grid;gap:18px;align-items:end}
+h1{font:400 clamp(34px,5vw,50px)/1.05 "Lilita One",Verdana,sans-serif;letter-spacing:-.01em;margin:0}
+.top p{margin:8px 0 0;color:#d6eadf;max-width:52ch}
+#garland{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bulbs{display:flex;justify-content:space-around;border-top:2px solid #0a2c1d;padding-inline:4px}
+.bulb{width:26px;display:block}
+.bulb:nth-child(2){transform:translateY(6px)}
+.bulb svg{width:26px;height:42px;display:block}
+.cap{fill:#9aa59f}
+.glass{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.35);stroke-width:1}
+.bulb.cur .glass{fill:rgba(255,255,255,.4);stroke:#fff;stroke-width:2}
+.bulb.gold .glass{fill:var(--gold);stroke:#fff3c4}
+.bulb.gold{filter:drop-shadow(0 0 7px rgba(240,185,42,.9))}
+.bulb.red .glass{fill:#ff5a72;stroke:#ffd0d8}
+.bulb.red{filter:drop-shadow(0 0 6px rgba(255,90,114,.75))}
+.glab{font-size:13px;color:#cfe4d8;text-align:center;margin-top:8px}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+.main{display:grid;gap:clamp(20px,3vw,40px)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.graphcard{position:sticky;top:16px}}
+.meta{font-size:14px;color:var(--muted);font-weight:700}
+.eq{font-size:clamp(28px,4vw,38px);font-weight:700;margin:4px 0 14px;white-space:nowrap;overflow-x:auto}
+.eq sup{font-size:.6em}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:st}
+.steps li{counter-increment:st;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 48px;position:relative;background:var(--bg)}
+.steps li::before{content:counter(st);position:absolute;left:12px;top:11px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--panel);color:var(--muted)}
+.steps li.done::before{content:"✓";background:var(--ok);color:#fff}
+.steps li.now{border:2px solid var(--berry);background:var(--panel)}
+.steps li.now::before{background:var(--berry);color:#fff}
+.steps li.later{color:var(--muted)}
+.ans{display:block;color:var(--ok);font-weight:700}
+.ans.help{color:var(--berry)}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;font-size:20px;font-weight:700}
+input{font:inherit;font-size:18px;width:4.2em;padding:8px 8px;border:2px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);text-align:center}
+input:focus{outline:none;border-color:var(--pine)}
+input.wide{width:min(100%,16em);text-align:left}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:700 16px "Atkinson Hyperlegible",Verdana,sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--pine);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button.on{background:var(--pine);color:#fff}
+button.go{background:var(--berry);border-color:var(--berry);color:#fff}
+button.go:hover{filter:brightness(1.08)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.fb{margin:10px 0 0;font-size:16px}
+.fb.bad{color:var(--berry)}
+.fb.warn{color:var(--muted)}
+.fb.good{color:var(--ok);font-weight:700}
+.nextbox{margin-top:14px;padding:14px;border-radius:12px;background:var(--panel);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.fig{position:relative;aspect-ratio:1;width:100%;max-height:640px;border:1px solid var(--line);border-radius:14px;background:var(--bg);touch-action:manipulation}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.gnote{font-size:15px;color:var(--muted);margin:10px 2px 0}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--muted);font:13px "Atkinson Hyperlegible",Verdana,sans-serif}
+.g{stroke:var(--grid);stroke-width:1}
+.ax{stroke:var(--ink);stroke-width:1.6}
+.curve{fill:none;stroke:var(--berry);stroke-width:3.5;stroke-linecap:round}
+.curve.sample{stroke:var(--pine);opacity:.8}
+.draw{animation:dr 1.1s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0!important}}
+.orn{fill:var(--berry);stroke:#fff;stroke-width:1.5}
+.orn.v{fill:var(--gold);stroke:#7a5a00}
+.orn.pend{fill:var(--gold);stroke:var(--ink)}
+.ocap{fill:#9aa59f}
+.hov{fill:none;stroke:var(--berry);stroke-width:2;stroke-dasharray:3 3}
+.axis{line-height:1.45;color:var(--muted);font-size:15px;margin:12px 0 0;padding-left:18px}
+.card{max-width:760px;margin:0 auto;border:2px solid var(--pine);border-radius:18px;overflow:hidden;background:var(--bg)}
+.card .head{background:var(--pine);color:#fff;padding:18px 22px}
+.card h2{font:400 clamp(28px,4vw,36px)/1.05 "Lilita One",Verdana,sans-serif;margin:0}
+.card .who{color:#d6eadf;margin-top:6px;font-size:15px}
+.card .body{padding:18px 22px;display:grid;gap:16px}
+.big{font-size:clamp(34px,6vw,48px);font-weight:700;line-height:1}
+.big small{font-size:16px;font-weight:400;color:var(--muted);display:block;margin-top:6px}
+.rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rounds div{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--muted)}
+.rounds b{display:block;font-size:22px;color:var(--ink)}
+.skills{width:100%;border-collapse:collapse;font-size:15px}
+.skills td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:middle}
+.skills td.n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;width:3.5em}
+.meter{height:10px;border-radius:5px;background:var(--panel);width:90px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.chip{font-size:13px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.chip.g{background:var(--ok);color:#fff}
+.chip.m{background:var(--gold);color:#3a2a00}
+.chip.r{background:var(--berry);color:#fff}
+.miss{margin:0;padding-left:20px;font-size:15px}
+.miss li{margin-bottom:4px}
+.foot{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.skills .mt{display:none}.rounds b{font-size:18px}.eq{font-size:26px}}
+</style>
+
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Holiday parabola review</h1>
+      <p>Graph nine parabolas in vertex, standard and intercept form. Light every bulb on the string, then screenshot your report for your teacher.</p>
+    </div>
+    <div id="garland"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap main" id="play">
+    <section id="panel"></section>
+    <section class="graphcard">
+      <div class="fig" id="fig"></div>
+      <p class="gnote" id="gnote"></p>
+    </section>
+  </div>
+  <section id="report" hidden></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const M=n=>(n<0?'−':'')+Math.abs(n);
+const F=n=>{const m=Math.abs(n);return (n<0?'−':'')+(m===.5?'1/2':m===1.5?'3/2':m)};
+const coef=a=>a===1?'':a===-1?'−':a===.5?'½':a===-.5?'−½':M(a);
+const close=(x,y)=>Math.abs(x-y)<1e-9;
+const FORMS={V:'Vertex form',S:'Standard form',I:'Intercept form'};
+const SK={a:'Find a in the equation',dir:'Tell if it opens up or down',vtx:'Read the vertex from vertex form',expand:'Multiply intercept form into standard form',xco:'x-coordinate with x = −b ÷ (2a)',yco:'y-coordinate by substituting x',plotV:'Plot the vertex',plotP:'Use a to plot more points'};
+const KS=[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6];
+
+function gen(form,a){
+  let h,k,p=0,q=0;const half=Math.abs(a)===.5;
+  if(form==='I'){
+    const d=half?pick([2,4]):pick([1,2]);
+    h=half?pick([-4,-2,0,2,4]):pick([-4,-3,-2,-1,1,2,3,4]);
+    p=h-d;q=h+d;k=a*(h-p)*(h-q);
+  }else if(form==='S'){h=half?pick([-4,-2,2,4]):pick([-4,-3,-2,-1,1,2,3,4]);k=pick(KS)}
+  else{h=pick([-5,-4,-3,-2,-1,1,2,3,4,5]);k=pick(KS)}
+  return {form,a,h,k,b:-2*a*h+0,c:a*h*h+k,p,q,r:0,t:0,perfect:true,pts:null};
+}
+function makeSet(){
+  return ['V','S','I'].flatMap(f=>shuffle([pick([.5,-.5]),pick([2,-2]),pick([1,-1])]).map(a=>gen(f,a)));
+}
+const tm=(n,v)=>n===0?'':` ${n>0?'+':'−'} ${Math.abs(n)===1&&v?'':Math.abs(n)}${v}`;
+function eqV(P){const{a,h,k}=P;return `y = ${coef(a)}${h===0?'x':`(x ${h>0?'−':'+'} ${Math.abs(h)})`}<sup>2</sup>${tm(k,'')}`}
+function eqS(P){return `y = ${coef(P.a)}x<sup>2</sup>${tm(P.b,'x')}${tm(P.c,'')}`}
+function eqI(P){const f=r=>r===0?'x':`(x ${r>0?'−':'+'} ${Math.abs(r)})`;const o=P.q===0?[P.q,P.p]:[P.p,P.q];return `y = ${coef(P.a)}${f(o[0])}${f(o[1])}`}
+const eqOf=P=>P.form==='V'?eqV(P):P.form==='S'?eqS(P):eqI(P);
+const stepX=P=>Math.abs(P.a)===.5?2:1;
+
+function stepsFor(P){
+  const S=[];
+  if(P.form!=='I')S.push({id:'a',short:'finding a and up/down',title:'Find a. Does the parabola open up or down?',fields:[{lab:'a =',ans:P.a,sk:'a'}],dir:true});
+  else S.push({id:'ex',short:'multiplying out and up/down',title:'Multiply it out into standard form, y = ax² + bx + c. Then: up or down?',fields:[{lab:'a',ans:P.a,sk:'expand'},{lab:'b',ans:P.b,sk:'expand'},{lab:'c',ans:P.c,sk:'expand'}],dir:true});
+  if(P.form==='V')S.push({id:'vtx',short:'naming the vertex',title:'Name the vertex (h, k).',fields:[{ans:P.h,sk:'vtx'},{ans:P.k,sk:'vtx'}]});
+  else{
+    S.push({id:'x',short:'x-coordinate',title:'Find the x-coordinate of the vertex: x = −b ÷ (2a).',fields:[{lab:'x =',ans:P.h,sk:'xco'}]});
+    S.push({id:'y',short:'y-coordinate',title:`Substitute x = ${M(P.h)} to find the y-coordinate.`,fields:[{lab:'y =',ans:P.k,sk:'yco'}]});
+  }
+  S.push({id:'pv',short:'plotting the vertex',title:'Plot the vertex on the graph.',graph:'v',sk:'plotV'});
+  S.push({id:'pp',short:'plotting points with a',title:'Use a to plot 2 more points.',graph:'p',sk:'plotP'});
+  return S;
+}
+function correctPts(P){const s=stepX(P);return [[P.h-s,P.k+P.a*s*s],[P.h+s,P.k+P.a*s*s]]}
+function answerText(st,P){
+  const d=P.a>0?'opens up':'opens down';
+  if(st.id==='a')return `a = ${F(P.a)}, ${d}`;
+  if(st.id==='ex')return `${eqS(P)}, ${d}`;
+  if(st.id==='vtx')return `(${M(P.h)}, ${M(P.k)})`;
+  if(st.id==='x')return `x = ${M(P.h)}`;
+  if(st.id==='y')return `y = ${M(P.k)}`;
+  if(st.id==='pv')return `vertex at (${M(P.h)}, ${M(P.k)})`;
+  return correctPts(P).map(p=>`(${M(p[0])}, ${M(p[1])})`).join(' and ');
+}
+function sub(P){const x=`(${M(P.h)})`;return `y = ${F(P.a)}${x}² ${P.b<0?'−':'+'} ${Math.abs(P.b)}${x} ${P.c<0?'−':'+'} ${Math.abs(P.c)}`}
+function hint(P,st,v){
+  const {a,h,k,b,c,p,q}=P;
+  if(st.id==='a'){
+    if(!close(v[0],a)){
+      if(close(v[0],-a))return 'Check the sign of a. A minus sign in front belongs to a.';
+      return P.form==='V'?'a is the number multiplied in front of the parentheses. No number showing means a = 1 (or −1 with a minus sign). ½ means a = 1/2.':'a is the number in front of x². No number showing means a = 1 (or −1). ½ means a = 1/2.';
+    }
+    return 'Positive a opens up like a smile. Negative a opens down like a frown.';
+  }
+  if(st.id==='ex'){
+    const okAll=close(v[0],a)&&close(v[1],b)&&close(v[2],c);
+    if(okAll)return 'Your equation is right. Now look at the sign of a: positive opens up, negative opens down.';
+    if(!close(a,1)&&close(v[1],-(p+q))&&close(v[2],p*q))return `Nice FOIL! Now multiply every term by a = ${F(a)}.`;
+    if(!close(v[0],a))return 'When you multiply out, a stays the same: it is the number in front.';
+    return `First FOIL the binomials: x²${tm(-(p+q),'x')}${tm(p*q,'')}. Then multiply every term by ${F(a)}.`;
+  }
+  if(st.id==='vtx'){
+    if(h!==0&&close(v[0],-h))return 'Watch the sign of h: (x − 3) means h = 3, and (x + 3) means h = −3.';
+    if(!close(v[1],k))return 'k is the number added or subtracted at the end. Keep its sign.';
+    return 'h is the number inside the parentheses, with the opposite sign.';
+  }
+  if(st.id==='x'){
+    if(h!==0&&close(v[0],-h))return 'Don\'t drop the negative in x = −b ÷ (2a).';
+    if(close(v[0],-b/a)&&!close(-b/a,h))return 'Divide by 2a, not just a.';
+    return `Here b = ${M(b)} and 2a = ${F(2*a)}. So x = −(${M(b)}) ÷ ${F(2*a)}.`;
+  }
+  if(st.id==='y'){
+    if(h<0&&close(v[0],-a*h*h+b*h+c))return `Square the whole number: (${M(h)})² = ${h*h}, a positive number.`;
+    return `Work it out: ${sub(P)}. Square first, then multiply, then add.`;
+  }
+  return '';
+}
+const onP=(P,x,y)=>close(y,P.a*(x-P.h)**2+P.k);
+function graphHint(P,st,pk){
+  if(st.graph==='v'){
+    const [x,y]=pk[0];
+    if(x===P.k&&y===P.h&&P.h!==P.k)return 'x and y are switched. Move left or right for x first, then up or down for y.';
+    if(x===-P.h&&y===P.k)return 'Check the sign of the x-coordinate.';
+    return `You found the vertex earlier: (${M(P.h)}, ${M(P.k)}). Count x left or right first, then y up or down.`;
+  }
+  if(Math.abs(P.a)===.5&&pk.some(([x])=>Math.abs(x-P.h)===1))return 'With a = 1/2, going over 1 moves only ½ up or down, which is not a grid point. Go over 2 instead: a · 2² = 2.';
+  if(pk.some(([x,y])=>(y-P.k)*P.a<0))return P.a<0?'a is negative, so from the vertex the points go down.':'a is positive, so from the vertex the points go up.';
+  return `From the vertex: over 1, then ${P.a>0?'up':'down'} ${F(Math.abs(P.a))}. Over 2, then ${P.a>0?'up':'down'} 4 · ${F(Math.abs(P.a))}.`;
+}
+
+let G;
+const fresh=(name,period)=>({view:'start',name:name||'',period:period||'',probs:makeSet(),i:0,s:0,tries:0,dir:null,picks:[],log:{},misses:[],done:Array(9).fill(0),finished:''});
+const P=()=>G.probs[G.i];
+
+function garland(){
+  $('#garland').innerHTML=['V','S','I'].map((f,r)=>`<div><div class="bulbs">${[0,1,2].map(j=>{const i=r*3+j,st=G.done[i];const cls=st===1?'gold':st===2?'red':(G.view==='play'&&G.i===i?'cur':'');return `<span class="bulb ${cls}" title="Problem ${i+1}"><svg viewBox="0 0 24 40" aria-hidden="true"><rect x="8" y="0" width="8" height="8" rx="1.5" class="cap"/><path d="M12 8c-6 0-9 9-9 16a9 9 0 0 0 18 0c0-7-3-16-9-16z" class="glass"/></svg></span>`}).join('')}</div><div class="glab">${FORMS[f]}</div></div>`).join('');
+}
+
+function renderStart(){
+  $('#panel').innerHTML=`<div class="meta">Before you start</div>
+  <h2 style="font:400 30px/1.1 'Lilita One',Verdana,sans-serif;margin:4px 0 12px">Three rounds, nine parabolas</h2>
+  <ul class="axis" style="color:var(--ink);font-size:16px">
+  <li><b>Vertex form</b> y = a(x − h)² + k: read a and the vertex, then graph.</li>
+  <li><b>Standard form</b> y = ax² + bx + c: find x = −b ÷ (2a), substitute for y, then graph.</li>
+  <li><b>Intercept form</b> y = a(x − p)(x − q): multiply it out to standard form first, then the same steps.</li>
+  <li>Every a is 2, −2, 1/2, −1/2, 1 or −1. Type fractions like 1/2 or −1/2.</li>
+  <li>Your <b>first try</b> on each step goes in your report. Miss twice and <b>Show me</b> appears.</li></ul>
+  <div class="ask" style="font-size:16px;flex-direction:column;align-items:stretch">
+  <label>Your name<br><input id="nm" class="wide" autocomplete="name" value="${esc(G.name)}"></label>
+  <label>Class period (optional)<br><input id="pd" class="wide" value="${esc(G.period)}"></label></div>
+  <div class="row"><button class="go" id="startBtn">Start round 1</button></div><p class="fb" id="fb"></p>`;
+  $('#startBtn').onclick=()=>{const n=$('#nm').value.trim();if(!n){$('#fb').className='fb bad';$('#fb').textContent='Type your name so your teacher knows whose report it is.';return}G.name=n;G.period=$('#pd').value.trim();G.view='play';render()};
+  $('#gnote').textContent='Sample: y = ½(x − 2)² − 4. Vertex (2, −4). Since a = 1/2, go over 2 and up 2 to land on grid points.';
+}
+
+function inputsFor(st){
+  const inp=i=>`<input id="f${i}" aria-label="${esc(st.fields[i].lab||(i?'k':'h'))}" autocomplete="off" spellcheck="false">`;
+  let h='';
+  if(st.id==='ex')h=`<div class="ask">y = ${inp(0)}x<sup>2</sup> + ${inp(1)}x + ${inp(2)}</div><div class="meta" style="font-weight:400;margin-top:4px">Type a negative b or c with a minus sign, like −6.</div>`;
+  else if(st.id==='vtx')h=`<div class="ask">( ${inp(0)} , ${inp(1)} )</div>`;
+  else if(st.fields)h=`<div class="ask">${st.fields[0].lab} ${inp(0)}</div>`;
+  if(st.dir)h+=`<div class="seg"><button data-dir="up" class="${G.dir==='up'?'on':''}">Opens up</button><button data-dir="down" class="${G.dir==='down'?'on':''}">Opens down</button></div>`;
+  if(st.graph==='v')h+=`<p class="meta" style="font-weight:400;font-size:16px;color:var(--ink)">Tap the grid point where the vertex goes. Tap a different point to move it.</p>`;
+  if(st.graph==='p')h+=`<p class="meta" style="font-weight:400;font-size:16px;color:var(--ink)">Tap 2 grid points that are on the parabola. Tap a point again to remove it. <b id="cnt">${G.picks.length} of 2 placed</b></p>`;
+  return h;
+}
+
+function renderPlay(){
+  const p=P(),S=stepsFor(p),done=G.s>=S.length;
+  const r=Math.floor(G.i/3)+1;
+  $('#panel').innerHTML=`<div class="meta">Round ${r} · ${FORMS[p.form]} · Problem ${G.i+1} of 9</div>
+  <div class="eq">${eqOf(p)}</div>
+  <ol class="steps">${S.map((st,j)=>j<G.s?`<li class="done"><b>${st.title}</b><span class="ans ${p.help&&p.help[st.id]?'help':''}">${answerText(st,p)}${p.help&&p.help[st.id]?' (shown)':''}</span></li>`:j===G.s?`<li class="now"><b>${st.title}</b>${inputsFor(st)}<div class="row"><button class="go" id="chk">Check</button><button id="rev" ${G.tries>=2?'':'hidden'}>Show me</button></div><p class="fb" id="fb" aria-live="polite"></p></li>`:`<li class="later">${st.title}</li>`).join('')}</ol>
+  ${done?`<div class="nextbox"><span><b>${p.perfect?'Perfect! Gold bulb lit.':'Done! Bulb lit.'}</b> ${p.r} of ${p.t} steps right on the first try.</span><button class="go" id="nx">${G.i<8?'Next problem':'See my report'}</button></div>`:''}`;
+  document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{G.dir=b.dataset.dir;document.querySelectorAll('[data-dir]').forEach(x=>x.classList.toggle('on',x===b))});
+  if($('#chk'))$('#chk').onclick=check;
+  if($('#rev'))$('#rev').onclick=reveal;
+  document.querySelectorAll('.now input').forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter')check()}));
+  if($('#nx'))$('#nx').onclick=next;
+  const f=$('#f0');if(f)f.focus({preventScroll:true});
+  const st=S[G.s];
+  $('#gnote').textContent=done?`${answerText({id:'pp'},p)} are on the parabola, mirror images across x = ${M(p.h)}.`:st&&st.graph?'Tap the grid to place an ornament.':'The graph unlocks when you reach the graphing steps.';
+}
+
+function fb(msg,cls){const e=$('#fb');if(e){e.className='fb '+cls;e.textContent=msg}}
+function recordStep(st,res,said){
+  const p=P();let all=true;
+  for(const key in res){G.log[key]=G.log[key]||{r:0,t:0};G.log[key].t++;if(res[key])G.log[key].r++;else all=false}
+  p.t++;if(all)p.r++;else{p.perfect=false;G.misses.push({n:G.i+1,eq:eqOf(p),task:st.short,said,ans:answerText(st,p)})}
+}
+function advance(){G.s++;G.tries=0;G.dir=null;const S=stepsFor(P());if(G.s>=S.length){G.done[G.i]=P().perfect?1:2;G.anim=true}if(S[G.s-1].graph==='p')P().pts=G.picks.slice();G.picks=[];render();if(G.s<S.length&&S[G.s].graph&&innerWidth<900)$('#fig').scrollIntoView({behavior:'smooth',block:'center'})}
+
+function check(){
+  const p=P(),st=stepsFor(p)[G.s];
+  if(st.graph)return checkGraph(p,st);
+  const raw=st.fields.map((f,i)=>$('#f'+i).value.trim());
+  const v=raw.map(parse);
+  if(v.some(isNaN)){fb('Fill in every box with a number. Fractions like 1/2 are fine.','warn');return}
+  if(st.dir&&!G.dir){fb('Choose opens up or opens down too.','warn');return}
+  const res={};st.fields.forEach((f,i)=>{res[f.sk]=(res[f.sk]??true)&&close(v[i],f.ans)});
+  if(st.dir)res.dir=G.dir===(p.a>0?'up':'down');
+  const ok=Object.values(res).every(Boolean);
+  if(G.tries===0)recordStep(st,res,raw.join(', ')+(st.dir?`, opens ${G.dir}`:''));
+  G.tries++;
+  if(ok){advance();return}
+  fb(hint(p,st,v),'bad');if(G.tries>=2)$('#rev').hidden=false;
+}
+function checkGraph(p,st){
+  const need=st.graph==='v'?1:2;
+  if(G.picks.length<need){fb(need===1?'Tap a grid point first.':'Place 2 points first.','warn');return}
+  const ok=st.graph==='v'?(G.picks[0][0]===p.h&&G.picks[0][1]===p.k):G.picks.every(([x,y])=>onP(p,x,y));
+  if(G.tries===0)recordStep(st,{[st.sk]:ok},G.picks.map(q=>`(${M(q[0])}, ${M(q[1])})`).join(' and '));
+  G.tries++;
+  if(ok){advance();return}
+  fb(graphHint(p,st,G.picks),'bad');if(G.tries>=2)$('#rev').hidden=false;
+}
+function reveal(){
+  const p=P(),st=stepsFor(p)[G.s];p.help=p.help||{};p.help[st.id]=1;
+  if(st.graph==='v')G.picks=[[p.h,p.k]];else if(st.graph==='p')G.picks=correctPts(p);
+  advance();
+}
+function next(){if(G.i<8){G.i++;G.s=0;G.tries=0;G.dir=null;G.picks=[];render();scrollTo({top:0,behavior:'smooth'})}else{G.view='report';G.finished=new Date().toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});render();scrollTo({top:0})}}
+function parse(s){s=String(s).replace(/[−–—]/g,'-').replace(/\s/g,'');if(!s)return NaN;const m=s.match(/^([+-]?)(\d*\.?\d+)\/([+-]?\d*\.?\d+)$/);if(m){const v=parseFloat(m[2])/parseFloat(m[3]);return m[1]==='-'?-v:v}return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN}
+
+const fig=$('#fig');let L=null;
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+  const m=W<420?20:28,size=Math.min(W,H)-2*m,u=size/20,ox=(W-size)/2,oy=(H-size)/2;
+  const X=x=>ox+(x+10)*u,Y=y=>oy+(10-y)*u;L={u,ox,oy};
+  let s='';
+  for(let i=-10;i<=10;i++){if(i)s+=`<line class="g" x1="${X(i)}" y1="${Y(-10)}" x2="${X(i)}" y2="${Y(10)}"/><line class="g" x1="${X(-10)}" y1="${Y(i)}" x2="${X(10)}" y2="${Y(i)}"/>`}
+  s+=`<line class="ax" x1="${X(-10)}" y1="${Y(0)}" x2="${X(10)}" y2="${Y(0)}"/><line class="ax" x1="${X(0)}" y1="${Y(-10)}" x2="${X(0)}" y2="${Y(10)}"/>`;
+  const stp=u<24?2:1;
+  for(let i=-10;i<=10;i++){if(i&&i%stp===0){s+=`<text x="${X(i)}" y="${Y(0)+15}" text-anchor="middle">${M(i)}</text><text x="${X(0)-6}" y="${Y(i)+4}" text-anchor="end">${M(i)}</text>`}}
+  s+=`<text x="${X(10)-2}" y="${Y(0)-8}" text-anchor="end">x</text><text x="${X(0)+8}" y="${Y(10)+12}">y</text>`;
+  const r=Math.max(6,Math.min(11,u*.36));
+  const orn=(x,y,c)=>`<rect class="ocap" x="${X(x)-r*.35}" y="${Y(y)-r-r*.45}" width="${r*.7}" height="${r*.5}" rx="1"/><circle class="orn ${c}" cx="${X(x)}" cy="${Y(y)}" r="${r}"/>`;
+  const curve=(a,h,k,cls)=>{let d='';for(let x=-10;x<=10.001;x+=.05){const y=a*(x-h)**2+k;if(Math.abs(y)>11)continue;d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)}return `<path class="curve ${cls}" d="${d}" clip-path="url(#clp)"/>`};
+  s=`<defs><clipPath id="clp"><rect x="${X(-10)}" y="${Y(10)}" width="${size}" height="${size}"/></clipPath></defs>`+s;
+  if(G.view==='start'){s+=curve(.5,2,-4,'sample');s+=orn(0,-2,'')+orn(4,-2,'')+orn(2,-4,'v')}
+  else if(G.view==='play'){
+    const p=P(),S=stepsFor(p),done=G.s>=S.length,vi=S.findIndex(x=>x.id==='pv');
+    if(done)s+=curve(p.a,p.h,p.k,G.anim?'draw':'');
+    if(G.s>vi)s+=orn(p.h,p.k,'v');
+    const pts=done?(p.pts||[]):G.picks;
+    pts.forEach(([x,y])=>s+=orn(x,y,done?'':(S[G.s]&&S[G.s].graph==='v'?'v pend':'pend')));
+    G.anim=false;
+  }
+  s+=`<circle id="hov" class="hov" r="${r+4}" cx="-99" cy="-99"/>`;
+  fig.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Coordinate grid from −10 to 10">${s}</svg>`;
+  const dc=fig.querySelector('.draw');if(dc){const len=dc.getTotalLength();dc.style.strokeDasharray=len;dc.style.strokeDashoffset=len}
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+function gridPt(e){if(!L)return null;const b=fig.getBoundingClientRect();const x=Math.round((e.clientX-b.left-L.ox)/L.u-10),y=Math.round(10-(e.clientY-b.top-L.oy)/L.u);return Math.abs(x)<=10&&Math.abs(y)<=10?[x,y]:null}
+const graphStep=()=>G.view==='play'&&stepsFor(P())[G.s]&&stepsFor(P())[G.s].graph;
+fig.addEventListener('pointermove',e=>{const h=$('#hov');if(!h)return;const g=graphStep()&&gridPt(e);if(!g){h.setAttribute('cx',-99);return}h.setAttribute('cx',L.ox+(g[0]+10)*L.u);h.setAttribute('cy',L.oy+(10-g[1])*L.u)});
+fig.addEventListener('pointerdown',e=>{
+  const t=graphStep();if(!t)return;const g=gridPt(e);if(!g)return;const p=P();
+  if(t==='v')G.picks=[g];
+  else{if(g[0]===p.h&&g[1]===p.k)return;const ix=G.picks.findIndex(q=>q[0]===g[0]&&q[1]===g[1]);if(ix>=0)G.picks.splice(ix,1);else if(G.picks.length<2)G.picks.push(g);else{G.picks.shift();G.picks.push(g)}const c=$('#cnt');if(c)c.textContent=`${G.picks.length} of 2 placed`}
+  draw();
+});
+
+function renderReport(){
+  const R=$('#report'),keys=Object.keys(SK).filter(k=>G.log[k]);
+  const tot=keys.reduce((s,k)=>s+G.log[k].t,0),rt=keys.reduce((s,k)=>s+G.log[k].r,0);
+  let stepR=0,stepT=0;G.probs.forEach(p=>{stepR+=p.r;stepT+=p.t});
+  const pct=stepT?Math.round(stepR/stepT*100):0;
+  const rounds=['V','S','I'].map(f=>{const ps=G.probs.filter(p=>p.form===f);const r=ps.reduce((s,p)=>s+p.r,0),t=ps.reduce((s,p)=>s+p.t,0);return `<div>${FORMS[f]}<b>${r} / ${t}</b></div>`}).join('');
+  const chip=x=>x>=.8?'<span class="chip g">Got it</span>':x>=.5?'<span class="chip m">Almost</span>':'<span class="chip r">Review this</span>';
+  const rows=keys.map(k=>{const o=G.log[k],x=o.r/o.t;return `<tr><td>${SK[k]}</td><td class="mt"><div class="meter"><i style="width:${Math.round(x*100)}%"></i></div></td><td class="n">${o.r}/${o.t}</td><td style="text-align:right">${chip(x)}</td></tr>`}).join('');
+  const ms=G.misses.slice(0,10).map(m=>`<li><b>#${m.n}</b> ${m.eq}: ${esc(m.task)}. Wrote <b>${esc(m.said)}</b>; answer ${m.ans}.</li>`).join('');
+  R.innerHTML=`<div class="card"><div class="head"><h2>Parabola review report</h2><div class="who">${esc(G.name)}${G.period?' · Period '+esc(G.period):''} · ${esc(G.finished)}</div></div>
+  <div class="body"><div class="big">${stepR} / ${stepT} steps<small>right on the first try (${pct}%) · ${G.done.filter(d=>d===1).length} of 9 parabolas perfect</small></div>
+  <div class="rounds">${rounds}</div>
+  <div class="scroll"><table class="skills"><tbody>${rows}</tbody></table></div>
+  <div><b>Missed on the first try</b>${ms?`<ol class="miss" style="list-style:none;padding:0;margin-top:6px">${ms}</ol>${G.misses.length>10?`<p class="meta">+ ${G.misses.length-10} more</p>`:''}`:'<p style="margin:4px 0 0">Nothing! Every step was right on the first try.</p>'}</div>
+  <div class="foot">Take a screenshot of this card and send it to your teacher.</div></div></div>
+  <div class="row" style="justify-content:center;margin-top:18px"><button class="go" id="again">Practice again with new problems</button></div>`;
+  $('#again').onclick=()=>{G=fresh(G.name,G.period);G.view='play';render();scrollTo({top:0})};
+}
+
+function render(){
+  garland();
+  $('#play').hidden=G.view==='report';$('#report').hidden=G.view!=='report';
+  if(G.view==='start')renderStart();else if(G.view==='play')renderPlay();else renderReport();
+  draw();
+}
+function start(d){G=d&&d.probs?d:fresh();render()}
+window.claude?.hot?.snapshot?.(()=>G);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+</body></html>
